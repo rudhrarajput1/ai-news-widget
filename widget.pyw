@@ -27,8 +27,8 @@ except Exception:
 
 FEEDS = {
     "AI": [
-        ("TechCrunch AI", "https://techcrunch.com/category/artificial-intelligence/feed/"),
-        ("VentureBeat AI", "https://venturebeat.com/category/ai/feed/"),
+        ("MIT News AI", "https://news.mit.edu/topic/mitartificial-intelligence2-rss.xml"),
+        ("Google DeepMind", "https://deepmind.google/blog/rss.xml"),
         ("Hugging Face Blog", "https://huggingface.co/blog/feed.xml"),
     ],
     "ML": [
@@ -36,7 +36,7 @@ FEEDS = {
         ("openai blog", "https://openai.com/news/rss.xml")
     ],
     "Tech": [
-        ("TechCrunch", "https://techcrunch.com/feed/"),
+        ("BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml"),
         ("The Verge", "https://www.theverge.com/rss/index.xml"),
         
     ],
@@ -352,7 +352,13 @@ class NewsWidget:
             items = []
             for name, url in feeds:
                 try:
-                    parsed = feedparser.parse(url)
+                    parsed = feedparser.parse(
+                        url,
+                        request_headers={"User-Agent": "AI-News-Widget/1.0"},
+                    )
+                    status = getattr(parsed, "status", 200)
+                    if status >= 400:
+                        continue
                     for entry in parsed.entries[:MAX_ITEMS_PER_FEED]:
                         items.append((name, entry.get("title", "Untitled"), entry.get("link", "")))
                 except Exception:
