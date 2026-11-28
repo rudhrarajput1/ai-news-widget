@@ -28,7 +28,7 @@ except Exception:
 FEEDS = {
     "AI": [
         ("MIT News AI", "https://news.mit.edu/topic/mitartificial-intelligence2-rss.xml"),
-        ("Google DeepMind", "https://deepmind.google/blog/rss.xml"),
+        ("Google Research", "https://research.google/blog/rss/"),
         ("Hugging Face Blog", "https://huggingface.co/blog/feed.xml"),
     ],
     "ML": [
@@ -108,7 +108,7 @@ class NewsWidget:
         self.theme_name = "dark"
         self.results_cache = {}
         self.active_index = 0
-        self.dots = []
+        self.category_tabs = []
         self.drag_start_x = None
         self.bookmarks = load_bookmarks()
         self.showing_saved = False   # which "screen" is visible: main slider or Saved view
@@ -174,9 +174,11 @@ class NewsWidget:
         self.dots_bar = tk.Frame(self.main_view)
         self.dots_bar.pack(fill="x", pady=(0, 12))
         for i, category in enumerate(CATEGORY_ORDER):
-            dot = tk.Label(self.dots_bar, text="\u25cf", font=("Segoe UI", 9))
-            dot.pack(side="left", expand=True)
-            self.dots.append(dot)
+            tab = tk.Label(self.dots_bar, text=category, font=("Segoe UI", 9),
+                           cursor="hand2")
+            tab.pack(side="left", fill="x", expand=True, padx=3)
+            tab.bind("<Button-1>", lambda event, index=i: self.go_to(index))
+            self.category_tabs.append(tab)
 
         root.bind("<Left>", lambda e: self.go_to(self.active_index - 1))
         root.bind("<Right>", lambda e: self.go_to(self.active_index + 1))
@@ -289,12 +291,20 @@ class NewsWidget:
         fraction = target_x / total_width
         self.slider_canvas.xview_moveto(fraction)
         self.title_label.config(text=f"{CATEGORY_ORDER[index]} News")
-        self.update_dots()
+        self.update_category_tabs()
 
-    def update_dots(self):
+    def update_category_tabs(self):
         c = THEMES[self.theme_name]
-        for i, dot in enumerate(self.dots):
-            dot.configure(fg=c["ACCENT"] if i == self.active_index else c["BORDER"])
+        for i, tab in enumerate(self.category_tabs):
+            category = CATEGORY_ORDER[i]
+            active = i == self.active_index
+            tab.configure(
+                bg=CATEGORY_COLORS[self.theme_name][category],
+                fg="#ffffff" if self.theme_name == "dark" or category != "Tech" else c["TEXT_MAIN"],
+                font=("Segoe UI", 9, "bold" if active else "normal"),
+                relief="sunken" if active else "flat",
+                bd=2 if active else 0,
+            )
 
     # ---------------- Theme ----------------
     def toggle_theme(self):
@@ -337,7 +347,7 @@ class NewsWidget:
                                    highlightbackground=c["BORDER"],
                                    highlightcolor=c["ACCENT"])
 
-        self.update_dots()
+        self.update_category_tabs()
 
     # ---------------- Fetching ----------------
     def refresh(self):
