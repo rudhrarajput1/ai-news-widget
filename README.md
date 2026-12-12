@@ -48,8 +48,10 @@ bookmarks.json (save/star, local only)
 ## Setup
 
 ```bash
-pip install -r requirements.txt
-python3 ai_news_widget.py
+python -m venv .venv
+.venv\Scripts\python -m pip install --upgrade pip
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python widget.pyw
 ```
 
 ## License
